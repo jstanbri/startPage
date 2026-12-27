@@ -341,7 +341,7 @@ function renderStation() {
 
   const ageMin = reported ? (Date.now() - new Date(reported)) / 60000 : Infinity;
   const alert = $('st-alert');
-  alert.hidden = ageMin <= 30;
+  alert.hidden = ageMin <= 45;
   if (!alert.hidden) alert.textContent = reported
     ? `⚠️ Stale data — perry last reported ${ago(reported)} ago (${new Date(reported).toLocaleString('en-GB',
         { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}). Check battery/power.`
