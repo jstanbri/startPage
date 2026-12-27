@@ -13,6 +13,9 @@ services:
     restart: unless-stopped
     depends_on:
       - startpage
+    networks:
+      - default
+      - familyfilms_web
 
   startpage:
     build: .
@@ -44,4 +47,8 @@ volumes:
   influxdb2-data:
     external: true
   influxdb2-config:
+    external: true
+
+networks:
+  familyfilms_web:
     external: true

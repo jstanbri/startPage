@@ -5,6 +5,8 @@
 
 # Public hostname (No-IP DDNS): real Let's Encrypt certs via HTTP-01 —
 # requires the router to forward 80 and 443 here.
+# logins live outside the repo, in the caddy data volume: /data/startpage-users
+# (one "user bcrypt-hash" per line, from `caddy hash-password`)
 purposebridge.zapto.org {
 	encode gzip
 
@@ -14,6 +16,10 @@ purposebridge.zapto.org {
 		X-Frame-Options DENY
 		Referrer-Policy no-referrer
 		-Server
+	}
+
+	basic_auth {
+		import /data/startpage-users
 	}
 
 	reverse_proxy startpage:3000
@@ -32,5 +38,30 @@ purposebridge.zapto.org {
 		-Server
 	}
 
+	# no login for the home LAN only; anything else must sign in
+	# .254 is the router: traffic looped back via the public IP arrives as it
+	@outside not {
+		remote_ip 192.168.1.0/24
+		not remote_ip 192.168.1.254
+	}
+	basic_auth @outside {
+		import /data/startpage-users
+	}
+
 	reverse_proxy startpage:3000
+}
+
+family-cine.zapto.org {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# No Referrer-Policy / COOP header on purpose: Google's sign-in popup needs
+	# window.opener, and the app checks Sec-Fetch-Site, not Referer.
+	reverse_proxy family-films-app:3000
 }
